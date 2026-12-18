@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sidewall — Studio &amp; Upload</title>
+<link rel="stylesheet" href="sidewall-fonts.css">
+<style>
+:root{
+  --bg:#e9e9ec;
+  --surface:#ffffff;
+  --glass:rgba(255,255,255,.72);
+  --ink:#17181c;
+  --soft:rgba(23,24,28,.48);
+  --line:rgba(23,24,28,.12);
+  --line-strong:rgba(23,24,28,.28);
+  --accent:#17181c;
+  --danger:#c5141d;
+  --ok:#1f6f54;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --sans:"Manrope","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{
+  background:
+    radial-gradient(1200px 600px at 50% -120px,#ffffff 0%,rgba(255,255,255,0) 70%),
+    linear-gradient(180deg,#f3f3f6 0%,#e9e9ec 100%);
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* Header matching index.html */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  backdrop-filter:blur(14px) saturate(1.2);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);
+  background:rgba(243,243,246,.82);
+  border-bottom:1px solid var(--line);
+}
+.head{
+  max-width:1240px;margin:0 auto;padding:16px 28px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.head-left{display:flex;align-items:center;gap:18px}
+.back-link{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 12px;border:1px solid var(--line-strong);
+  font:500 9px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
+  transition:background .25s,color .25s,border-color .25s;
+}
+.back-link:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.me{display:flex;align-items:center;gap:12px}
+.me img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#ddd;border:1px solid var(--line)}
+.me b{display:block;font-weight:600;font-size:15px;letter-spacing:-.01em}
+.me small{display:block;font-size:10px;color:var(--soft);margin-top:2px}
+.me button.link-btn{font-size:10px;color:var(--soft);text-align:left}
+.me button.link-btn:hover{color:var(--ink)}
+
+.mode{display:flex;border:1px solid var(--soft);font:500 9px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.mode button{padding:8px 13px;transition:background .25s,color .25s}
+.mode button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.mode button:disabled{opacity:.4;cursor:not-allowed}
+
+.right{display:flex;align-items:center;gap:20px}
+.stat-pill{font:500 9px/1.3 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--soft);text-align:right}
+.stat-pill b{display:block;color:var(--ink);font-size:11px}
+.clk{text-align:right}
+.clk b{display:block;font-weight:500;font-size:15px}
+.clk small{display:block;font-size:10px;color:var(--soft);margin-top:1px}
+.guide-btn{
+  padding:7px 11px;border:1px solid var(--line-strong);
+  font:500 9px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+}
+.guide-btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* Main Container */
+.wrap{max-width:1240px;margin:0 auto;padding:28px 28px 96px}
+.hero-bar{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  margin-bottom:26px;padding-bottom:18px;border-bottom:1px solid var(--line);
+}
+.eyebrow{font:500 9px/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
+.hero-title{margin:0;font-weight:800;font-size:38px;line-height:.95;letter-spacing:-.04em;text-transform:uppercase}
+.hero-sub{margin:6px 0 0;font-size:13px;color:var(--soft);max-width:560px}
+
+/* Cards & Panels */
+.grid-2{display:grid;grid-template-columns:1.35fr .85fr;gap:22px;align-items:start}
+.grid-eq{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.card{
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:22px;
+  box-shadow:0 16px 36px -24px rgba(30,25,60,.28);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.card-title{margin:0;font-weight:800;font-size:18px;letter-spacing:-.02em;text-transform:uppercase}
+.mono-tag{font:500 9px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+
+/* Forms */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1 / -1}
+.field label{font:500 9px/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--soft)}
+.input,.select,.textarea{
+  width:100%;padding:10px 12px;border-radius:6px;
+  border:1px solid var(--line-strong);background:rgba(255,255,255,.88);
+  font-size:13px;outline:none;transition:border-color .2s,background .2s;
+}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--ink);background:#fff}
+.textarea{min-height:74px;resize:vertical}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 16px;border-radius:6px;
+  font:500 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
+  transition:transform .15s,background .2s,color .2s,border-color .2s,opacity .2s;
+}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--ink);color:#fff;border:1px solid var(--ink)}
+.btn-primary:hover{opacity:.88}
+.btn-outline{background:rgba(255,255,255,.7);color:var(--ink);border:1px solid var(--line-strong)}
+.btn-outline:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn-danger{background:transparent;color:var(--danger);border:1px solid rgba(197,20,29,.32)}
+.btn-danger:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn-sm{padding:7px 10px;font-size:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Swatches */
+.swatches{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sw{width:24px;height:24px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);transition:transform .15s,border-color .15s}
+.sw.on{transform:scale(1.12);border-color:var(--ink)}
+.color-input{width:34px;height:28px;border:1px solid var(--line-strong);border-radius:6px;padding:2px;background:#fff;cursor:pointer}
+
+/* Dropzones */
+.dropzone{
+  border:1.5px dashed var(--line-strong);border-radius:8px;
+  padding:24px 18px;text-align:center;background:rgba(255,255,255,.45);
+  transition:border-color .2s,background .2s;cursor:pointer;
+}
+.dropzone.dragover{border-color:var(--ink);background:rgba(255,255,255,.92)}
+.dropzone h3{margin:0 0 6px;font-size:14px;font-weight:700}
+.dropzone p{margin:0 0 12px;font-size:12px;color:var(--soft)}
+.drop-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+
+/* Live Sidewall Preview */
+.preview-stage{
+  position:relative;height:260px;border-radius:8px;
+  background:linear-gradient(180deg,#f7f7f9 0%,#e5e5ea 76%,#d8d8df 76%,#e2e2e8 100%);
+  border:1px solid var(--line);overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.pv-disc{
+  position:relative;width:154px;height:154px;border-radius:50%;
+  margin-left:54px;
+  background:radial-gradient(circle,#0000 0 3.2%,var(--pv-lab,#2c8c84) 3.4% 18%,#111 18.4% 20%,#0000 20%),
+             repeating-radial-gradient(circle,#101012 0 1.2px,#1d1d21 1.4px 2.4px),#111;
+  box-shadow:0 12px 24px -10px rgba(0,0,0,.45);
+  animation:spin 6s linear infinite;
+}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.pv-sleeve{
+  position:absolute;left:50%;top:50%;transform:translate(-66%,-50%);
+  width:168px;height:168px;border-radius:3px;overflow:hidden;
+  box-shadow:0 18px 34px -14px rgba(0,0,0,.45);background:#fff;
+}
+.pv-sleeve img{width:100%;height:100%;object-fit:cover;display:block}
+.pv-spine{
+  position:absolute;right:20px;bottom:24px;width:18px;height:108px;border-radius:1.5px;
+  background:var(--pv-c,#2c8c84);color:var(--pv-t,#fff);
+  box-shadow:inset 1.5px 0 0 rgba(255,255,255,.22),inset -2px 0 2px rgba(0,0,0,.28),0 8px 16px -6px rgba(0,0,0,.35);
+}
+.pv-spine span{
+  position:absolute;inset:6px 0 16px;writing-mode:vertical-rl;transform:rotate(180deg);
+  display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;
+  font-weight:800;font-size:6.6px;letter-spacing:.02em;text-transform:uppercase;line-height:18px;
+}
+.pv-meta{margin-top:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.pv-meta h4{margin:0;font-weight:800;font-size:20px;letter-spacing:-.03em;text-transform:uppercase;line-height:1}
+.pv-meta small{display:block;font:500 9px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+.pv-meta p{margin:4px 0 0;font:400 10px/1.2 var(--mono);color:var(--soft)}
+
+/* Track Queue / Table */
+.track-list{display:flex;flex-direction:column;gap:8px;margin-top:14px;max-height:360px;overflow:auto}
+.track-row{
+  display:grid;grid-template-columns:42px 1fr 1fr 56px auto;gap:8px;align-items:center;
+  padding:8px 10px;border-radius:6px;background:rgba(255,255,255,.82);border:1px solid var(--line);
+}
+.track-row.bulk{grid-template-columns:36px 1fr 1fr 1fr 54px 54px auto}
+.track-row input{
+  width:100%;padding:5px 7px;border-radius:4px;border:1px solid transparent;background:transparent;font-size:12px;
+}
+.track-row input:hover,.track-row input:focus{border-color:var(--line-strong);background:#fff;outline:none}
+.track-dur{font:500 10px/1 var(--mono);color:var(--soft);text-align:right}
+.row-btns{display:flex;align-items:center;gap:4px}
+.icon-btn{
+  width:26px;height:26px;border-radius:4px;border:1px solid var(--line);
+  display:grid;place-items:center;font-size:11px;background:#fff;
+}
+.icon-btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* Progress */
+.progress-wrap{margin-top:12px;display:none}
+.progress-wrap.on{display:block}
+.progress-bar{height:6px;border-radius:3px;background:rgba(23,24,28,.1);overflow:hidden}
+.progress-fill{height:100%;width:0%;background:var(--ink);transition:width .2s ease}
+.progress-txt{margin-top:6px;font:500 10px/1 var(--mono);color:var(--soft)}
+
+/* Auth View */
+.auth-shell{max-width:520px;margin:28px auto 0}
+.auth-tabs{margin-bottom:18px;width:fit-content}
+.notice{
+  padding:10px 12px;border-radius:6px;font-size:12px;margin-top:12px;display:none;
+}
+.notice.on{display:block}
+.notice.err{background:rgba(197,20,29,.09);border:1px solid rgba(197,20,29,.28);color:var(--danger)}
+.notice.ok{background:rgba(31,111,84,.09);border:1px solid rgba(31,111,84,.28);color:var(--ok)}
+
+/* Library Cards */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.col-card{
+  display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:10px;
+  background:var(--glass);border:1px solid var(--line);transition:transform .2s var(--ease),box-shadow .2s;
+}
+.col-card:hover{transform:translateY(-2px);box-shadow:0 18px 34px -22px rgba(30,25,60,.35)}
+.col-top{display:flex;gap:12px;align-items:center}
+.col-art{position:relative;width:72px;height:72px;flex:none;border-radius:4px;overflow:hidden;box-shadow:0 10px 20px -10px rgba(0,0,0,.35)}
+.col-art img{width:100%;height:100%;object-fit:cover;display:block}
+.col-spine-bar{width:6px;height:72px;border-radius:2px;flex:none}
+.col-info{min-width:0;flex:1}
+.col-info small{display:block;font:500 9px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.col-info h3{margin:4px 0 3px;font-size:16px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.col-info p{margin:0;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.col-tracks{font:500 10px/1.4 var(--mono);color:var(--soft);border-top:1px solid var(--line);padding-top:10px}
+.col-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto}
+
+/* Playlist Builder */
+.pick-list{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto;margin-top:10px}
+.pick-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 10px;border-radius:6px;background:rgba(255,255,255,.8);border:1px solid var(--line);
+}
+.pick-item b{display:block;font-size:12px;font-weight:600}
+.pick-item span{display:block;font-size:11px;color:var(--soft)}
+
+/* Floating Mini Player */
+.mini-player{
+  position:fixed;right:24px;bottom:20px;z-index:30;
+  width:min(380px,calc(100vw - 32px));
+  display:none;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;
+  background:rgba(255,255,255,.82);border:1px solid var(--line-strong);
+  box-shadow:0 18px 40px -16px rgba(23,24,28,.35);
+  backdrop-filter:blur(12px) saturate(1.3);-webkit-backdrop-filter:blur(12px) saturate(1.3);
+}
+.mini-player.on{display:flex}
+.mini-player img{width:44px;height:44px;border-radius:4px;object-fit:cover;flex:none}
+.mini-meta{flex:1;min-width:0}
+.mini-meta b,.mini-meta span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-meta b{font-size:12px}
+.mini-meta span{font:500 10px/1.3 var(--mono);color:var(--soft)}
+.mini-scrub{width:100%;margin-top:4px;accent-color:var(--ink);height:3px;cursor:pointer}
+
+/* Modal */
+.modal-bg{
+  position:fixed;inset:0;z-index:40;background:rgba(23,24,28,.42);
+  backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-bg.on{display:flex}
+.modal{
+  width:min(640px,100%);max-height:88vh;overflow:auto;
+  background:#f7f7f9;border:1px solid var(--line-strong);border-radius:10px;padding:24px;
+  box-shadow:0 28px 60px -20px rgba(0,0,0,.45);
+}
+.modal pre{
+  background:#17181c;color:#f4f1ea;padding:12px;border-radius:6px;
+  font:400 11px/1.5 var(--mono);overflow:auto;
+}
+
+.hidden{display:none!important}
+.empty{padding:36px 20px;text-align:center;color:var(--soft);border:1px dashed var(--line-strong);border-radius:8px;font-size:13px}
+
+/* Smart Metadata Auto-Fill */
+.lookup-box{
+  margin-bottom:16px;padding:12px;border-radius:8px;
+  background:rgba(255,255,255,.62);border:1px solid var(--line);
+}
+.lookup-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lookup-bar .input{flex:1;min-width:190px;padding:8px 11px}
+.lookup-results{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:220px;overflow:auto}
+.lookup-item{
+  display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:6px;
+  background:#fff;border:1px solid var(--line);
+}
+.lookup-item img{width:40px;height:40px;border-radius:4px;object-fit:cover;flex:none;background:#e9e9ec}
+.lookup-item div{flex:1;min-width:0}
+.lookup-item b,.lookup-item span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lookup-item b{font-size:12px}
+.lookup-item span{font:500 10px/1.3 var(--mono);color:var(--soft)}
+
+@media (max-width:960px){
+  .grid-2,.grid-eq{grid-template-columns:1fr}
+  .track-row.bulk{grid-template-columns:32px 1fr 1fr;grid-auto-rows:auto}
+}
+@media (max-width:640px){
+  .head{padding:14px 16px}
+  .wrap{padding:20px 16px 96px}
+  .form-grid{grid-template-columns:1fr}
+  .hero-title{font-size:28px}
+  .right .stat-pill,.right .clk{display:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="head">
+    <div class="head-left">
+      <a class="back-link" href="index.html">← Record Wall</a>
+      <div class="me">
+        <img id="hdrAvatar" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='40' fill='%2317181c'/%3E%3Ctext x='40' y='47' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='26' fill='%23fff'%3ESW%3C/text%3E%3C/svg%3E">
+        <div>
+          <b id="hdrName">Guest Collector</b>
+          <button type="button" class="link-btn" id="hdrAuthBtn">Sign In / Up</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="mode" role="tablist" aria-label="Studio Sections" id="navTabs">
+      <button type="button" data-tab="upload" aria-pressed="true">Upload</button>
+      <button type="button" data-tab="playlists" aria-pressed="false">Playlists</button>
+      <button type="button" data-tab="library" aria-pressed="false">Library</button>
+      <button type="button" data-tab="account" aria-pressed="false">Account</button>
+    </nav>
+
+    <div class="right">
+      <div class="stat-pill"><b id="storageUsed">0 MB</b><span id="libraryCount">0 Records</span></div>
+      <div class="clk"><b id="time">21:47</b><small id="date">Monday, 12 October</small></div>
+      <button type="button" class="guide-btn" id="openGuideBtn">Host Guide</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- AUTH VIEW (shown when signed out or on Account tab) -->
+  <section id="viewAuth" class="hidden">
+    <div class="auth-shell card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Sidewall Collector Access</p>
+          <h1 class="card-title" id="authHeading">Sign In to Upload</h1>
+        </div>
+        <div class="mode auth-tabs" role="group" aria-label="Authentication Mode">
+          <button type="button" id="authTabIn" aria-pressed="true">Sign In</button>
+          <button type="button" id="authTabUp" aria-pressed="false">Sign Up</button>
+        </div>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="signInForm" class="form-grid">
+        <div class="field full">
+          <label for="inEmail">Email or Display Name</label>
+          <input class="input" id="inEmail" type="text" placeholder="collector@college.edu" required>
+        </div>
+        <div class="field full">
+          <label for="inPass">Password</label>
+          <input class="input" id="inPass" type="password" placeholder="Enter your password" required>
+        </div>
+        <div class="field full" style="flex-direction:row;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
+          <button class="btn btn-primary" type="submit">Sign In</button>
+          <button class="btn btn-outline" type="button" id="demoLoginBtn">1-Click Demo Collector</button>
+        </div>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signUpForm" class="form-grid hidden">
+        <div class="field">
+          <label for="upName">Display Name</label>
+          <input class="input" id="upName" type="text" placeholder="e.g. Aarav" required>
+        </div>
+        <div class="field">
+          <label for="upEmail">Email</label>
+          <input class="input" id="upEmail" type="email" placeholder="aarav@college.edu" required>
+        </div>
+        <div class="field">
+          <label for="upPass">Password (min 6 chars)</label>
+          <input class="input" id="upPass" type="password" minlength="6" placeholder="••••••" required>
+        </div>
+        <div class="field">
+          <label for="upPass2">Confirm Password</label>
+          <input class="input" id="upPass2" type="password" minlength="6" placeholder="••••••" required>
+        </div>
+        <div class="field full">
+          <label for="upAvatar">Profile Avatar (optional)</label>
+          <input class="input" id="upAvatar" type="file" accept="image/*">
+        </div>
+        <div class="field full" style="flex-direction:row;gap:10px;flex-wrap:wrap;margin-top:4px">
+          <button class="btn btn-primary" type="submit">Create Collector Account</button>
+        </div>
+      </form>
+
+      <div id="authNotice" class="notice"></div>
+
+      <p class="mono-tag" style="margin:18px 0 0;line-height:1.6">
+        Free Static Auth: Credentials are salted &amp; SHA-256 hashed locally in your browser using Web Crypto API. Audio &amp; covers are saved in IndexedDB — zero paid backend required.
+      </p>
+    </div>
+  </section>
+
+  <!-- ACCOUNT PROFILE VIEW (when signed in and Account tab active) -->
+  <section id="viewAccount" class="hidden">
+    <div class="hero-bar">
+      <div>
+        <p class="eyebrow">Collector Profile</p>
+        <h1 class="hero-title">Account &amp; Storage</h1>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="btn btn-outline" id="exportJsonBtn">Export Library JSON</button>
+        <button type="button" class="btn btn-danger" id="signOutBtn">Sign Out</button>
+      </div>
+    </div>
+
+    <div class="grid-eq">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Profile Settings</h2>
+          <span class="mono-tag" id="accEmailTag"></span>
+        </div>
+        <form id="profileForm" class="form-grid">
+          <div class="field full">
+            <label for="profName">Display Name (shown on Record Wall)</label>
+            <input class="input" id="profName" type="text" required>
+          </div>
+          <div class="field full">
+            <label for="profAvatar">Change Avatar</label>
+            <input class="input" id="profAvatar" type="file" accept="image/*">
+          </div>
+          <div class="field full">
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+          </div>
+        </form>
+        <div id="profNotice" class="notice"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Browser Storage</h2>
+          <span class="mono-tag">IndexedDB + Web Crypto</span>
+        </div>
+        <p style="font-size:13px;color:var(--soft);margin-top:0;line-height:1.6">
+          Your uploaded MP3/WAV/OGG/FLAC tracks, cover art, and playlists are stored locally in your browser's <b>IndexedDB</b> so they play directly on the <a href="index.html" style="text-decoration:underline">Record Wall</a> even when hosted statically on Netlify or Cloudflare Pages.
+        </p>
+        <div id="storageDetails" class="col-tracks" style="margin-bottom:16px"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn btn-outline btn-sm" id="importJsonBtn">Import Metadata JSON</button>
+          <input type="file" id="importJsonInput" accept="application/json" class="hidden">
+          <button type="button" class="btn btn-danger btn-sm" id="clearDbBtn">Clear Custom Uploads</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UPLOAD STUDIO VIEW -->
+  <section id="viewUpload" class="hidden">
+    <div class="hero-bar">
+      <div>
+        <p class="eyebrow">Sidewall Music Studio</p>
+        <h1 class="hero-title">Upload Custom Music</h1>
+        <p class="hero-sub">Press custom albums, drop bulk folders with automatic ID3 &amp; filename detection, and publish straight to your Record Wall.</p>
+      </div>
+      <div class="mode" role="group" aria-label="Upload Mode">
+        <button type="button" id="uModeAlbum" aria-pressed="true">Album Upload</button>
+        <button type="button" id="uModeBulk" aria-pressed="false">Bulk Upload</button>
+      </div>
+    </div>
+
+    <!-- SINGLE ALBUM UPLOAD -->
+    <div id="panelAlbum" class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Album Details &amp; Tracks</h2>
+          <span class="mono-tag">LP / EP / Single</span>
+        </div>
+
+        <div class="lookup-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;gap:8px;flex-wrap:wrap">
+            <span class="mono-tag">✨ Smart Auto-Fill Metadata (Free iTunes + MusicBrainz)</span>
+            <span class="mono-tag" id="albLookupStatus">No API key needed</span>
+          </div>
+          <div class="lookup-bar">
+            <input class="input" id="albLookupQuery" type="search" placeholder="Search album or artist (e.g. Daft Punk Discovery)">
+            <button type="button" class="btn btn-primary btn-sm" id="albLookupBtn">Search &amp; Fill</button>
+          </div>
+          <div class="lookup-results hidden" id="albLookupResults"></div>
+        </div>
+
+        <form id="albumForm" class="form-grid">
+          <div class="field">
+            <label for="albTitle">Album Title *</label>
+            <input class="input" id="albTitle" type="text" placeholder="e.g. Midnight Tape" required>
+          </div>
+          <div class="field">
+            <label for="albArtist">Artist Name *</label>
+            <input class="input" id="albArtist" type="text" placeholder="e.g. Aria Sen" required>
+          </div>
+          <div class="field">
+            <label for="albYear">Release Year</label>
+            <input class="input" id="albYear" type="number" min="1950" max="2099" value="2026">
+          </div>
+          <div class="field">
+            <label for="albGenre">Genre</label>
+            <input class="input" id="albGenre" type="text" placeholder="Lo-Fi / Indie / Synth">
+          </div>
+          <div class="field">
+            <label for="albGrade">Edition / Grade</label>
+            <select class="select" id="albGrade">
+              <option value="M">M · Mint</option>
+              <option value="NM" selected>NM · Near Mint</option>
+              <option value="VG+">VG+ · Very Good+</option>
+              <option value="LP">LP · Custom Press</option>
+              <option value="EP">EP · Extended Play</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Spine &amp; Vinyl Label Color</label>
+            <div class="swatches" id="albSwatches">
+              <input class="color-input" id="albColor" type="color" value="#2c8c84" title="Pick custom spine color">
+            </div>
+          </div>
+
+          <div class="field full">
+            <label>Cover Art (Auto-extracts color, or uses Sidewall generated sleeve)</label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <input class="input" id="albCover" type="file" accept="image/*" style="flex:1;min-width:200px">
+              <button type="button" class="btn btn-outline btn-sm" id="albClearCoverBtn">Use Generated Art</button>
+            </div>
+          </div>
+
+          <div class="field full">
+            <label>Audio Tracks (MP3, WAV, OGG, M4A, FLAC) *</label>
+            <div class="dropzone" id="albDrop">
+              <h3>Drop album tracks here</h3>
+              <p>Order tracks below, edit titles, and preview before pressing to your shelf.</p>
+              <div class="drop-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="albPickFilesBtn">Choose Audio Files</button>
+              </div>
+              <input id="albFiles" type="file" accept="audio/*" multiple class="hidden">
+            </div>
+            <div class="track-list" id="albTrackList"></div>
+          </div>
+
+          <div class="field full">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <button type="submit" class="btn btn-primary" id="albSubmitBtn">Press Album to Record Wall</button>
+              <button type="button" class="btn btn-outline" id="albResetBtn">Reset Form</button>
+            </div>
+            <div class="progress-wrap" id="albProgress">
+              <div class="progress-bar"><div class="progress-fill" id="albProgressFill"></div></div>
+              <div class="progress-txt" id="albProgressTxt">Saving...</div>
+            </div>
+            <div id="albNotice" class="notice"></div>
+          </div>
+        </form>
+      </div>
+
+      <!-- LIVE RECORD WALL PREVIEW -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Live Wall Preview</h2>
+          <span class="mono-tag">Sleeve · Disc · Spine</span>
+        </div>
+        <div class="preview-stage" id="pvStage">
+          <div class="pv-disc" id="pvDisc"></div>
+          <div class="pv-sleeve"><img id="pvImg" alt="Album Cover Preview"></div>
+          <div class="pv-spine" id="pvSpine"><span id="pvSpineTxt">MIDNIGHT TAPE</span></div>
+        </div>
+        <div class="pv-meta">
+          <div>
+            <small id="pvArtist">ARIA SEN</small>
+            <h4 id="pvTitle">MIDNIGHT TAPE</h4>
+            <p id="pvSub">NM · LP · 2026 · 0 tracks</p>
+          </div>
+          <span class="mono-tag" id="pvColorHex">#2C8C84</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BULK UPLOAD PANEL -->
+    <div id="panelBulk" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Bulk Upload &amp; Auto-Tagger</h2>
+            <span class="mono-tag">Reads MP3 (ID3v1/v2), M4A/MP4, FLAC, OGG &amp; folder tags</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-outline btn-sm" id="bulkCsvTplBtn">CSV Template</button>
+            <button type="button" class="btn btn-outline btn-sm" id="bulkCsvBtn">Import CSV</button>
+            <input type="file" id="bulkCsvInput" accept=".csv,text/csv" class="hidden">
+            <button type="button" class="btn btn-outline btn-sm" id="bulkClearBtn">Clear Queue</button>
+          </div>
+        </div>
+
+        <div class="dropzone" id="bulkDrop">
+          <h3>Drop dozens of audio files or album folders here</h3>
+          <p>Automatically reads MP3, M4A, FLAC &amp; OGG tags, folder names, durations, and lets you auto-fill missing metadata online.</p>
+          <div class="drop-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="bulkPickFilesBtn">Select Multiple Files</button>
+            <button type="button" class="btn btn-outline btn-sm" id="bulkPickFolderBtn">Select Folder</button>
+          </div>
+          <input id="bulkFilesInput" type="file" accept="audio/*" multiple class="hidden">
+          <input id="bulkFolderInput" type="file" accept="audio/*" webkitdirectory directory multiple class="hidden">
+        </div>
+
+        <div id="bulkControls" class="hidden" style="margin-top:18px">
+          <div class="form-grid" style="margin-bottom:14px">
+            <div class="field">
+              <label for="bulkStrategy">How should Sidewall organize these files?</label>
+              <select class="select" id="bulkStrategy">
+                <option value="by-album">Auto-group into Albums (by Album tag / Folder)</option>
+                <option value="one-album">Combine all tracks into ONE Album</option>
+                <option value="playlist">Create ONE Custom Playlist</option>
+                <option value="singles">Save each track as an Individual Single</option>
+              </select>
+            </div>
+            <div class="field" id="bulkTargetNameWrap">
+              <label for="bulkTargetName" id="bulkTargetLabel">Default Album / Playlist Name</label>
+              <input class="input" id="bulkTargetName" type="text" placeholder="e.g. College Mix Vol. 1">
+            </div>
+            <div class="field">
+              <label for="bulkBatchArtist">Batch Override Artist (optional)</label>
+              <div style="display:flex;gap:8px">
+                <input class="input" id="bulkBatchArtist" type="text" placeholder="Apply artist to all rows">
+                <button type="button" class="btn btn-outline btn-sm" id="bulkApplyArtistBtn">Apply</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="bulkColor">Default Spine Color</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input class="color-input" id="bulkColor" type="color" value="#ee4f4d">
+                <span class="mono-tag" id="bulkSummary">0 files queued</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="track-list" id="bulkQueue"></div>
+
+          <div style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button type="button" class="btn btn-primary" id="bulkSaveBtn">Upload All to Sidewall</button>
+            <button type="button" class="btn btn-outline" id="bulkAutoFillBtn">✨ Auto-Fill Missing Metadata</button>
+            <span class="mono-tag" id="bulkHint"></span>
+          </div>
+          <div class="progress-wrap" id="bulkProgress">
+            <div class="progress-bar"><div class="progress-fill" id="bulkProgressFill"></div></div>
+            <div class="progress-txt" id="bulkProgressTxt">Preparing...</div>
+          </div>
+        </div>
+        <div id="bulkNotice" class="notice"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYLISTS VIEW -->
+  <section id="viewPlaylists" class="hidden">
+    <div class="hero-bar">
+      <div>
+        <p class="eyebrow">Curated Mixtapes</p>
+        <h1 class="hero-title">Custom Playlists</h1>
+        <p class="hero-sub">Combine tracks from any uploaded album into custom playlists that spin right on the Sidewall turntable.</p>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" id="plNewBtn">+ New Blank Playlist</button>
+    </div>
+
+    <div class="grid-eq">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" id="plFormHeading">Create Playlist</h2>
+          <span class="mono-tag" id="plCountTag">0 tracks selected</span>
+        </div>
+
+        <form id="playlistForm" class="form-grid">
+          <input type="hidden" id="plEditId">
+          <div class="field">
+            <label for="plTitle">Playlist Title *</label>
+            <input class="input" id="plTitle" type="text" placeholder="e.g. Late Night Coding" required>
+          </div>
+          <div class="field">
+            <label for="plArtist">Curator / Subtitle</label>
+            <input class="input" id="plArtist" type="text" placeholder="Curated by Michael">
+          </div>
+          <div class="field">
+            <label for="plColor">Spine Color</label>
+            <input class="color-input" id="plColor" type="color" value="#222a6c">
+          </div>
+          <div class="field">
+            <label for="plCover">Playlist Cover (optional)</label>
+            <input class="input" id="plCover" type="file" accept="image/*">
+          </div>
+          <div class="field full">
+            <label for="plDesc">Notes / Description</label>
+            <input class="input" id="plDesc" type="text" placeholder="Chill beats for semester finals">
+          </div>
+          <div class="field full">
+            <label>Selected Tracks (Reorder or remove)</label>
+            <div class="track-list" id="plSelectedList" style="max-height:220px"></div>
+          </div>
+          <div class="field full" style="flex-direction:row;gap:10px;flex-wrap:wrap">
+            <button type="submit" class="btn btn-primary">Save Playlist to Wall</button>
+            <button type="button" class="btn btn-outline" id="plCancelEditBtn">Reset</button>
+          </div>
+        </form>
+        <div id="plNotice" class="notice"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Add From Your Tracks</h2>
+          <span class="mono-tag" id="plPoolCount">0 available</span>
+        </div>
+        <input class="input" id="plSearch" type="search" placeholder="Search uploaded songs or artists...">
+        <div class="pick-list" id="plPoolList"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:26px">
+      <div class="card-head">
+        <h2 class="card-title">Saved Playlists</h2>
+      </div>
+      <div class="lib-grid" id="plSavedGrid"></div>
+    </div>
+  </section>
+
+  <!-- LIBRARY VIEW -->
+  <section id="viewLibrary" class="hidden">
+    <div class="hero-bar">
+      <div>
+        <p class="eyebrow">Your Custom Pressing Catalog</p>
+        <h1 class="hero-title">Uploaded Library</h1>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn btn-primary btn-sm" href="index.html">Open Record Wall →</a>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="mode" role="group" aria-label="Filter Library" id="libFilters">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="album" aria-pressed="false">Albums</button>
+        <button type="button" data-filter="playlist" aria-pressed="false">Playlists</button>
+      </div>
+      <input class="input" id="libSearch" type="search" placeholder="Filter by title, artist, or genre..." style="max-width:300px">
+    </div>
+
+    <div class="lib-grid" id="libGrid"></div>
+  </section>
+</main>
+
+<!-- Floating Audio Preview Player -->
+<div class="mini-player" id="miniPlayer">
+  <img id="mpImg" alt="">
+  <div class="mini-meta">
+    <b id="mpTitle">Track Title</b>
+    <span id="mpSub">Artist · 0:00 / 0:00</span>
+    <input class="mini-scrub" id="mpScrub" type="range" min="0" max="100" value="0">
+  </div>
+  <button type="button" class="icon-btn" id="mpPrev" title="Previous track">◀</button>
+  <button type="button" class="icon-btn" id="mpPlay" title="Play / Pause">▶</button>
+  <button type="button" class="icon-btn" id="mpNext" title="Next track">▶</button>
+  <button type="button" class="icon-btn" id="mpClose" title="Close player">✕</button>
+</div>
+
+<!-- Hosting Guide Modal -->
+<div class="modal-bg" id="guideModal">
+  <div class="modal">
+    <div class="card-head">
+      <div>
+        <p class="eyebrow">College Project Deployment</p>
+        <h2 class="card-title">Free Hosting: GitHub + Netlify / Cloudflare</h2>
+      </div>
+      <button type="button" class="icon-btn" id="closeGuideBtn">✕</button>
+    </div>
+    <p style="font-size:13px;line-height:1.6;margin-top:0">
+      This project is 100% static HTML/CSS/JS with zero paid servers or databases required:
+    </p>
+    <ol style="font-size:13px;line-height:1.7;padding-left:20px">
+      <li><b>Push to GitHub:</b> Upload <code>index.html</code>, <code>upload.html</code>, <code>sidewall-fonts.css</code>, and <code>sidewall-store.js</code> to a free GitHub repository.</li>
+      <li><b>Netlify (Free):</b> Connect your GitHub repo on <i>app.netlify.com</i> → Build command: <i>(leave empty)</i> → Publish directory: <code>.</code></li>
+      <li><b>Cloudflare Pages (Free):</b> Connect your GitHub repo on <i>dash.cloudflare.com</i> → Framework preset: <i>None</i> → Build output: <code>.</code></li>
+      <li><b>How Uploads Work:</b> Audio files &amp; covers save in your browser's <b>IndexedDB</b> (hundreds of MB free) and immediately appear on your Record Wall turntable.</li>
+    </ol>
+    <p class="mono-tag" style="margin-bottom:8px">Optional: Pre-bundled Tracks Folder Structure</p>
+    <pre>Web2/
+├── index.html
+├── upload.html
+├── sidewall-fonts.css
+└── sidewall-store.js</pre>
+  </div>
+</div>
+
+<script src="sidewall-store.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const SWATCHES = ['#f2d312','#2c8c84','#ee4f4d','#222a6c','#d65f2a','#d61f5b','#b6995c','#18181a','#e7c2c3','#3d6b8e'];
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+
+  const state = {
+    tab: 'upload',
+    uploadMode: 'album',
+    libFilter: 'all',
+    session: SidewallAuth.getSession(),
+    collections: [],
+    tracks: [],
+    albTracks: [],
+    albCoverBlob: null,
+    albCoverUrl: '',
+    albCoverPreviewUrl: '',
+    bulkQueue: [],
+    plSelectedIds: [],
+    plCoverBlob: null,
+    playerQueue: [],
+    playerIndex: 0,
+    playerCol: null,
+    objectUrls: new Set()
+  };
+
+  const audio = new Audio();
+  audio.preload = 'metadata';
+
+  function trackUrl(blobOrUrl) {
+    if (!blobOrUrl) return '';
+    if (typeof blobOrUrl === 'string') return blobOrUrl;
+    const u = URL.createObjectURL(blobOrUrl);
+    state.objectUrls.add(u);
+    return u;
+  }
+
+  function showNotice(el, msg, kind = 'ok') {
+    el.textContent = msg;
+    el.className = `notice on ${kind}`;
+  }
+
+  function clearNotice(el) {
+    el.className = 'notice';
+    el.textContent = '';
+  }
+
+  function clock() {
+    const d = new Date();
+    $('#time').textContent = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    $('#date').textContent = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  clock();
+  setInterval(clock, 15000);
+
+  function resizeAvatarFile(file) {
+    return new Promise(resolve => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const size = 140;
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        const min = Math.min(img.width, img.height);
+        const sx = (img.width - min) / 2, sy = (img.height - min) / 2;
+        ctx.drawImage(img, sx, sy, min, min, 0, 0, size, size);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(''); };
+      img.src = url;
+    });
+  }
+
+  // ---- Header & Auth Routing ----
+  function renderHeader() {
+    state.session = SidewallAuth.getSession();
+    const s = state.session;
+    if (s) {
+      $('#hdrName').textContent = s.name;
+      $('#hdrAvatar').src = s.avatar || SidewallMedia.generateAvatarDataUrl(s.name);
+      $('#hdrAuthBtn').textContent = '⇥ Logout';
+      $('#profName').value = s.name;
+      $('#accEmailTag').textContent = s.email;
+    } else {
+      $('#hdrName').textContent = 'Guest Collector';
+      $('#hdrAvatar').src = SidewallMedia.generateAvatarDataUrl('SW', '#17181c');
+      $('#hdrAuthBtn').textContent = 'Sign In / Up';
+    }
+  }
+
+  function switchTab(tab) {
+    state.tab = tab;
+    $$('#navTabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
+
+    const signedIn = !!state.session;
+    $('#viewAuth').classList.toggle('hidden', signedIn);
+    $('#viewAccount').classList.toggle('hidden', !signedIn || tab !== 'account');
+    $('#viewUpload').classList.toggle('hidden', !signedIn || tab !== 'upload');
+    $('#viewPlaylists').classList.toggle('hidden', !signedIn || tab !== 'playlists');
+    $('#viewLibrary').classList.toggle('hidden', !signedIn || tab !== 'library');
+
+    if (signedIn) {
+      if (tab === 'playlists') renderPlaylistBuilder();
+      if (tab === 'library') renderLibrary();
+      if (tab === 'account') updateStorageStats();
+    }
+  }
+
+  $$('#navTabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!state.session) {
+        switchTab('account');
+        showNotice($('#authNotice'), 'Please sign in or use the 1-Click Demo Collector first.', 'err');
+        return;
+      }
+      switchTab(btn.dataset.tab);
+    });
+  });
+
+  $('#hdrAuthBtn').addEventListener('click', () => {
+    if (state.session) {
+      SidewallAuth.signOut();
+      state.session = null;
+      renderHeader();
+      switchTab('upload');
+    } else {
+      switchTab('account');
+    }
+  });
+
+  // ---- Auth Forms ----
+  function setAuthMode(mode) {
+    const isIn = mode === 'in';
+    $('#authTabIn').setAttribute('aria-pressed', String(isIn));
+    $('#authTabUp').setAttribute('aria-pressed', String(!isIn));
+    $('#signInForm').classList.toggle('hidden', !isIn);
+    $('#signUpForm').classList.toggle('hidden', isIn);
+    $('#authHeading').textContent = isIn ? 'Sign In to Upload' : 'Create Collector Account';
+    clearNotice($('#authNotice'));
+  }
+
+  $('#authTabIn').addEventListener('click', () => setAuthMode('in'));
+  $('#authTabUp').addEventListener('click', () => setAuthMode('up'));
+
+  $('#signInForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    clearNotice($('#authNotice'));
+    try {
+      await SidewallAuth.signIn({
+        email: $('#inEmail').value,
+        password: $('#inPass').value
+      });
+      renderHeader();
+      await refreshLibraryData();
+      switchTab('upload');
+    } catch (err) {
+      showNotice($('#authNotice'), err.message || 'Sign in failed.', 'err');
+    }
+  });
+
+  $('#signUpForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    clearNotice($('#authNotice'));
+    const p1 = $('#upPass').value, p2 = $('#upPass2').value;
+    if (p1 !== p2) {
+      showNotice($('#authNotice'), 'Passwords do not match.', 'err');
+      return;
+    }
+    try {
+      let avatar = '';
+      const f = $('#upAvatar').files[0];
+      if (f) avatar = await resizeAvatarFile(f);
+      await SidewallAuth.signUp({
+        name: $('#upName').value,
+        email: $('#upEmail').value,
+        password: p1,
+        avatar
+      });
+      renderHeader();
+      await refreshLibraryData();
+      switchTab('upload');
+    } catch (err) {
+      showNotice($('#authNotice'), err.message || 'Could not create account.', 'err');
+    }
+  });
+
+  $('#demoLoginBtn').addEventListener('click', async () => {
+    await SidewallAuth.signInDemo();
+    renderHeader();
+    await refreshLibraryData();
+    switchTab('upload');
+  });
+
+  $('#signOutBtn').addEventListener('click', () => {
+    SidewallAuth.signOut();
+    renderHeader();
+    switchTab('upload');
+  });
+
+  $('#profileForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    try {
+      let avatar;
+      const f = $('#profAvatar').files[0];
+      if (f) avatar = await resizeAvatarFile(f);
+      SidewallAuth.updateProfile({ name: $('#profName').value, avatar });
+      renderHeader();
+      showNotice($('#profNotice'), 'Profile updated! Your Record Wall header will show these changes.', 'ok');
+    } catch (err) {
+      showNotice($('#profNotice'), err.message, 'err');
+    }
+  });
+
+  // ---- Refresh Library & Storage Stats ----
+  async function updateStorageStats() {
+    const est = await SidewallDB.getStorageEstimate();
+    const totalBytes = state.tracks.reduce((s, t) => s + (t.size || 0), 0) +
+      state.collections.reduce((s, c) => s + (c.coverBlob ? c.coverBlob.size : 0), 0);
+    $('#storageUsed').textContent = SidewallMedia.formatBytes(totalBytes || est.usage);
+    $('#libraryCount').textContent = `${state.collections.length} Custom Record${state.collections.length === 1 ? '' : 's'}`;
+    if ($('#storageDetails')) {
+      const albums = state.collections.filter(c => c.kind === 'album').length;
+      const playlists = state.collections.filter(c => c.kind === 'playlist').length;
+      $('#storageDetails').innerHTML =
+        `Albums: <b>${albums}</b> · Playlists: <b>${playlists}</b> · Audio Tracks: <b>${state.tracks.length}</b><br>` +
+        `Media Used: <b>${SidewallMedia.formatBytes(totalBytes)}</b>` +
+        (est.quota ? ` · Browser Quota: <b>${SidewallMedia.formatBytes(est.quota)}</b>` : '');
+    }
+  }
+
+  async function refreshLibraryData() {
+    const [cols, tracks] = await Promise.all([SidewallDB.getAllCollections(), SidewallDB.getAllTracks()]);
+    state.collections = cols;
+    state.tracks = tracks;
+    await updateStorageStats();
+    if (state.tab === 'playlists') renderPlaylistBuilder();
+    if (state.tab === 'library') renderLibrary();
+  }
+
+  // ---- Upload Mode Switcher ----
+  function setUploadMode(mode) {
+    state.uploadMode = mode;
+    $('#uModeAlbum').setAttribute('aria-pressed', String(mode === 'album'));
+    $('#uModeBulk').setAttribute('aria-pressed', String(mode === 'bulk'));
+    $('#panelAlbum').classList.toggle('hidden', mode !== 'album');
+    $('#panelBulk').classList.toggle('hidden', mode !== 'bulk');
+  }
+  $('#uModeAlbum').addEventListener('click', () => setUploadMode('album'));
+  $('#uModeBulk').addEventListener('click', () => setUploadMode('bulk'));
+
+  // ---- Swatches & Live Preview ----
+  const swWrap = $('#albSwatches');
+  SWATCHES.forEach(hex => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sw' + (hex === $('#albColor').value ? ' on' : '');
+    b.style.background = hex;
+    b.title = hex;
+    b.addEventListener('click', () => {
+      $('#albColor').value = hex;
+      updateLivePreview();
+    });
+    swWrap.insertBefore(b, $('#albColor'));
+  });
+
+  function updateLivePreview() {
+    const title = $('#albTitle').value.trim() || 'Midnight Tape';
+    const artist = $('#albArtist').value.trim() || (state.session ? state.session.name : 'Aria Sen');
+    const year = $('#albYear').value || new Date().getFullYear();
+    const grade = $('#albGrade').value || 'LP';
+    const color = $('#albColor').value || '#2c8c84';
+    const dark = SidewallMedia.lum(color) < 0.6;
+    const lab = dark ? SidewallMedia.shade(color, 0.35) : SidewallMedia.shade(color, -0.1);
+
+    $$('#albSwatches .sw').forEach(b => b.classList.toggle('on', b.title.toLowerCase() === color.toLowerCase()));
+    $('#pvDisc').style.setProperty('--pv-lab', lab);
+    $('#pvSpine').style.setProperty('--pv-c', color);
+    $('#pvSpine').style.setProperty('--pv-t', dark ? '#f6f3ec' : '#17181c');
+    $('#pvSpineTxt').textContent = title;
+    $('#pvArtist').textContent = artist.toUpperCase();
+    $('#pvTitle').textContent = title.toUpperCase();
+    $('#pvSub').textContent = `${grade} · ${year} · ${state.albTracks.length} track${state.albTracks.length === 1 ? '' : 's'}`;
+    $('#pvColorHex').textContent = color.toUpperCase();
+
+    if (state.albCoverPreviewUrl) {
+      $('#pvImg').src = state.albCoverPreviewUrl;
+    } else {
+      $('#pvImg').src = SidewallMedia.generateSleeveSVG({ title, artist, year, c: color, kind: 'album' });
+    }
+  }
+
+  ['#albTitle', '#albArtist', '#albYear', '#albGrade', '#albColor'].forEach(sel => {
+    $(sel).addEventListener('input', updateLivePreview);
+    $(sel).addEventListener('change', updateLivePreview);
+  });
+
+  $('#albCover').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    state.albCoverBlob = file;
+    state.albCoverPreviewUrl = trackUrl(file);
+    const hex = await SidewallMedia.extractDominantColor(file);
+    $('#albColor').value = hex;
+    updateLivePreview();
+  });
+
+  $('#albClearCoverBtn').addEventListener('click', () => {
+    state.albCoverBlob = null;
+    state.albCoverUrl = '';
+    state.albCoverPreviewUrl = '';
+    $('#albCover').value = '';
+    updateLivePreview();
+  });
+
+  // ---- Smart Album Auto-Fill Lookup ----
+  async function applyAlbumLookup(alb) {
+    $('#albTitle').value = alb.title || '';
+    $('#albArtist').value = alb.artist || '';
+    if (alb.year) $('#albYear').value = alb.year;
+    if (alb.genre) $('#albGenre').value = alb.genre;
+    $('#albLookupStatus').textContent = `Fetching cover & tracklist (${alb.source})...`;
+
+    const [coverBlob, officialTracks] = await Promise.all([
+      SidewallLookup.fetchArtworkBlob(alb.artworkUrl),
+      SidewallLookup.getAlbumTracks(alb)
+    ]);
+
+    if (coverBlob) {
+      state.albCoverBlob = coverBlob;
+      state.albCoverUrl = alb.artworkUrl || '';
+      state.albCoverPreviewUrl = trackUrl(coverBlob);
+      $('#albColor').value = await SidewallMedia.extractDominantColor(coverBlob);
+    } else if (alb.artworkUrl) {
+      state.albCoverBlob = null;
+      state.albCoverUrl = alb.artworkUrl;
+      state.albCoverPreviewUrl = alb.artworkUrl;
+    }
+
+    if (officialTracks.length && state.albTracks.length) {
+      const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+      state.albTracks.forEach((t, idx) => {
+        const tn = norm(t.title);
+        let match = officialTracks.find(o => tn && (norm(o.title) === tn || norm(o.title).includes(tn) || tn.includes(norm(o.title))));
+        if (!match && officialTracks[idx]) match = officialTracks[idx];
+        if (match) {
+          t.title = match.title || t.title;
+          t.artist = match.artist || alb.artist || t.artist;
+          t.trackNumber = match.trackNumber || (idx + 1);
+        } else if (alb.artist && (!t.artist || t.artist === 'Unknown Artist')) {
+          t.artist = alb.artist;
+        }
+      });
+      state.albTracks.sort((a, b) => (a.trackNumber || 999) - (b.trackNumber || 999));
+      renderAlbumTracks();
+    }
+
+    updateLivePreview();
+    $('#albLookupResults').classList.add('hidden');
+    $('#albLookupStatus').textContent = `Filled from ${alb.source}`;
+    showNotice($('#albNotice'), `Auto-filled "${alb.title}" by ${alb.artist}${officialTracks.length ? ` (${officialTracks.length} official tracks matched)` : ''}.`, 'ok');
+  }
+
+  async function runAlbumLookup() {
+    let q = $('#albLookupQuery').value.trim();
+    if (!q) {
+      q = [$('#albTitle').value.trim(), $('#albArtist').value.trim()].filter(Boolean).join(' ');
+      if (!q && state.albTracks[0]) q = [state.albTracks[0].albumTitle, state.albTracks[0].artist, state.albTracks[0].title].filter(Boolean).join(' ');
+      $('#albLookupQuery').value = q;
+    }
+    if (!q) {
+      showNotice($('#albNotice'), 'Type an album or artist name in the Smart Auto-Fill box first.', 'err');
+      return;
+    }
+    const resBox = $('#albLookupResults');
+    $('#albLookupBtn').disabled = true;
+    $('#albLookupStatus').textContent = 'Searching...';
+    resBox.innerHTML = '';
+    resBox.classList.remove('hidden');
+
+    try {
+      const list = await SidewallLookup.searchAlbums(q);
+      if (!list.length) {
+        resBox.innerHTML = '<div class="mono-tag" style="padding:8px">No matching albums found. Try a simpler query.</div>';
+        $('#albLookupStatus').textContent = 'No matches';
+        return;
+      }
+      $('#albLookupStatus').textContent = `${list.length} match${list.length === 1 ? '' : 'es'}`;
+      list.forEach(alb => {
+        const row = document.createElement('div');
+        row.className = 'lookup-item';
+        row.innerHTML = `
+          <img alt="" src="${alb.artworkUrl || ''}">
+          <div>
+            <b>${alb.title}</b>
+            <span>${alb.artist} · ${alb.year} · ${alb.genre}${alb.trackCount ? ' · ' + alb.trackCount + ' tracks' : ''} (${alb.source})</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm">Apply</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => applyAlbumLookup(alb));
+        resBox.appendChild(row);
+      });
+    } finally {
+      $('#albLookupBtn').disabled = false;
+    }
+  }
+
+  $('#albLookupBtn').addEventListener('click', runAlbumLookup);
+  $('#albLookupQuery').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); runAlbumLookup(); }
+  });
+
+  // ---- Album Track Dropzone & Queue ----
+  async function addAlbumFiles(fileList) {
+    const files = Array.from(fileList || []).filter(f => f.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(f.name));
+    if (!files.length) return;
+    for (const f of files) {
+      const meta = await SidewallMedia.inspectAudioFile(f, state.albTracks.length);
+      state.albTracks.push(meta);
+      if (!$('#albTitle').value.trim() && meta.albumTitle) $('#albTitle').value = meta.albumTitle;
+      if (!$('#albArtist').value.trim() && meta.artist && meta.artist !== 'Unknown Artist') $('#albArtist').value = meta.artist;
+      if (!$('#albGenre').value.trim() && meta.genre && meta.genre !== 'Custom') $('#albGenre').value = meta.genre;
+      if (meta.year) $('#albYear').value = meta.year;
+      if (!state.albCoverBlob && meta.coverBlob) {
+        state.albCoverBlob = meta.coverBlob;
+        state.albCoverPreviewUrl = trackUrl(meta.coverBlob);
+        $('#albColor').value = await SidewallMedia.extractDominantColor(meta.coverBlob);
+      }
+    }
+    state.albTracks.sort((a, b) => (a.trackNumber || 999) - (b.trackNumber || 999));
+    renderAlbumTracks();
+    updateLivePreview();
+  }
+
+  function renderAlbumTracks() {
+    const wrap = $('#albTrackList');
+    wrap.innerHTML = '';
+    state.albTracks.forEach((t, i) => {
+      const row = document.createElement('div');
+      row.className = 'track-row';
+      row.innerHTML = `
+        <input type="number" min="1" value="${i + 1}" aria-label="Track number">
+        <input type="text" value="${t.title.replace(/"/g, '&quot;')}" placeholder="Track title" aria-label="Track title">
+        <input type="text" value="${(t.artist || '').replace(/"/g, '&quot;')}" placeholder="Artist" aria-label="Track artist">
+        <span class="track-dur">${SidewallMedia.formatDuration(t.duration)}</span>
+        <div class="row-btns">
+          <button type="button" class="icon-btn" title="Move up">↑</button>
+          <button type="button" class="icon-btn" title="Move down">↓</button>
+          <button type="button" class="icon-btn" title="Remove">✕</button>
+        </div>
+      `;
+      const inputs = row.querySelectorAll('input');
+      inputs[0].addEventListener('change', () => { t.trackNumber = parseInt(inputs[0].value, 10) || (i + 1); });
+      inputs[1].addEventListener('input', () => { t.title = inputs[1].value; });
+      inputs[2].addEventListener('input', () => { t.artist = inputs[2].value; });
+      const btns = row.querySelectorAll('button');
+      btns[0].addEventListener('click', () => {
+        if (i === 0) return;
+        [state.albTracks[i - 1], state.albTracks[i]] = [state.albTracks[i], state.albTracks[i - 1]];
+        renderAlbumTracks();
+      });
+      btns[1].addEventListener('click', () => {
+        if (i >= state.albTracks.length - 1) return;
+        [state.albTracks[i + 1], state.albTracks[i]] = [state.albTracks[i], state.albTracks[i + 1]];
+        renderAlbumTracks();
+      });
+      btns[2].addEventListener('click', () => {
+        state.albTracks.splice(i, 1);
+        renderAlbumTracks();
+        updateLivePreview();
+      });
+      wrap.appendChild(row);
+    });
+  }
+
+  function wireDropzone(zone, onFiles) {
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('dragover');
+      onFiles(e.dataTransfer.files);
+    });
+  }
+
+  wireDropzone($('#albDrop'), addAlbumFiles);
+  $('#albPickFilesBtn').addEventListener('click', () => $('#albFiles').click());
+  $('#albFiles').addEventListener('change', e => { addAlbumFiles(e.target.files); e.target.value = ''; });
+
+  $('#albResetBtn').addEventListener('click', () => {
+    $('#albumForm').reset();
+    state.albTracks = [];
+    state.albCoverBlob = null;
+    state.albCoverUrl = '';
+    state.albCoverPreviewUrl = '';
+    $('#albColor').value = '#2c8c84';
+    $('#albLookupResults').classList.add('hidden');
+    $('#albLookupStatus').textContent = 'No API key needed';
+    renderAlbumTracks();
+    updateLivePreview();
+    clearNotice($('#albNotice'));
+  });
+
+  $('#albumForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    clearNotice($('#albNotice'));
+    if (!state.albTracks.length) {
+      showNotice($('#albNotice'), 'Please add at least one audio file to your album.', 'err');
+      return;
+    }
+    const btn = $('#albSubmitBtn');
+    const prog = $('#albProgress');
+    const fill = $('#albProgressFill');
+    const txt = $('#albProgressTxt');
+    btn.disabled = true;
+    prog.classList.add('on');
+    fill.style.width = '5%';
+
+    try {
+      const title = $('#albTitle').value.trim();
+      const artist = $('#albArtist').value.trim();
+      const albumMeta = {
+        ownerId: state.session.id,
+        ownerName: state.session.name,
+        title,
+        artist,
+        year: parseInt($('#albYear').value, 10) || new Date().getFullYear(),
+        genre: $('#albGenre').value.trim() || 'Custom',
+        grade: $('#albGrade').value,
+        c: $('#albColor').value,
+        coverBlob: state.albCoverBlob || null,
+        coverUrl: state.albCoverUrl || '',
+        slug: `${SidewallMedia.slugify(title)}-${Date.now().toString(36).slice(-4)}`,
+        publishedToWall: true
+      };
+
+      const trackItems = state.albTracks.map((t, idx) => ({
+        ownerId: state.session.id,
+        title: t.title || `Track ${idx + 1}`,
+        artist: t.artist || artist,
+        trackNumber: idx + 1,
+        duration: t.duration,
+        size: t.size,
+        mimeType: t.mimeType,
+        audioBlob: t.file
+      }));
+
+      const saved = await SidewallDB.saveAlbumWithTracks(albumMeta, trackItems, (done, total, trk) => {
+        fill.style.width = `${Math.round((done / total) * 100)}%`;
+        txt.textContent = `Saved ${done}/${total}: ${trk.title}`;
+      });
+
+      await refreshLibraryData();
+      showNotice($('#albNotice'), `"${saved.title}" (${trackItems.length} tracks) saved! Open Record Wall to spin it.`, 'ok');
+      state.albTracks = [];
+      state.albCoverBlob = null;
+      state.albCoverUrl = '';
+      state.albCoverPreviewUrl = '';
+      $('#albumForm').reset();
+      $('#albColor').value = '#2c8c84';
+      renderAlbumTracks();
+      updateLivePreview();
+    } catch (err) {
+      showNotice($('#albNotice'), err.message || 'Upload failed.', 'err');
+    } finally {
+      btn.disabled = false;
+      setTimeout(() => prog.classList.remove('on'), 1200);
+    }
+  });
+
+  // ---- BULK UPLOAD ----
+  async function addBulkFiles(fileList) {
+    const files = Array.from(fileList || []).filter(f => f.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(f.name));
+    if (!files.length) {
+      showNotice($('#bulkNotice'), 'No supported audio files found in selection.', 'err');
+      return;
+    }
+    clearNotice($('#bulkNotice'));
+    $('#bulkControls').classList.remove('hidden');
+    for (const f of files) {
+      const meta = await SidewallMedia.inspectAudioFile(f, state.bulkQueue.length);
+      state.bulkQueue.push(meta);
+    }
+    renderBulkQueue();
+  }
+
+  function renderBulkQueue() {
+    const wrap = $('#bulkQueue');
+    wrap.innerHTML = '';
+    let totalBytes = 0;
+    state.bulkQueue.forEach((t, i) => {
+      totalBytes += t.size || 0;
+      const row = document.createElement('div');
+      row.className = 'track-row bulk';
+      row.innerHTML = `
+        <input type="number" min="1" value="${t.trackNumber || (i + 1)}" title="Track #">
+        <input type="text" value="${t.title.replace(/"/g, '&quot;')}" placeholder="Track title">
+        <input type="text" value="${(t.artist || '').replace(/"/g, '&quot;')}" placeholder="Artist">
+        <input type="text" value="${(t.albumTitle || '').replace(/"/g, '&quot;')}" placeholder="Album name">
+        <input type="number" min="1950" max="2099" value="${t.year || 2026}" title="Year">
+        <span class="track-dur">${SidewallMedia.formatDuration(t.duration)}</span>
+        <button type="button" class="icon-btn" title="Remove">✕</button>
+      `;
+      const inputs = row.querySelectorAll('input');
+      inputs[0].addEventListener('change', () => { t.trackNumber = parseInt(inputs[0].value, 10) || (i + 1); });
+      inputs[1].addEventListener('input', () => { t.title = inputs[1].value; });
+      inputs[2].addEventListener('input', () => { t.artist = inputs[2].value; });
+      inputs[3].addEventListener('input', () => { t.albumTitle = inputs[3].value; });
+      inputs[4].addEventListener('change', () => { t.year = parseInt(inputs[4].value, 10) || 2026; });
+      row.querySelector('button').addEventListener('click', () => {
+        state.bulkQueue.splice(i, 1);
+        renderBulkQueue();
+      });
+      wrap.appendChild(row);
+    });
+    $('#bulkSummary').textContent = `${state.bulkQueue.length} files · ${SidewallMedia.formatBytes(totalBytes)}`;
+    $('#bulkControls').classList.toggle('hidden', state.bulkQueue.length === 0);
+  }
+
+  wireDropzone($('#bulkDrop'), addBulkFiles);
+  $('#bulkPickFilesBtn').addEventListener('click', () => $('#bulkFilesInput').click());
+  $('#bulkPickFolderBtn').addEventListener('click', () => $('#bulkFolderInput').click());
+  $('#bulkFilesInput').addEventListener('change', e => { addBulkFiles(e.target.files); e.target.value = ''; });
+  $('#bulkFolderInput').addEventListener('change', e => { addBulkFiles(e.target.files); e.target.value = ''; });
+
+  $('#bulkClearBtn').addEventListener('click', () => {
+    state.bulkQueue = [];
+    renderBulkQueue();
+    clearNotice($('#bulkNotice'));
+  });
+
+  $('#bulkApplyArtistBtn').addEventListener('click', () => {
+    const val = $('#bulkBatchArtist').value.trim();
+    if (!val) return;
+    state.bulkQueue.forEach(t => { t.artist = val; });
+    renderBulkQueue();
+  });
+
+  $('#bulkStrategy').addEventListener('change', () => {
+    const s = $('#bulkStrategy').value;
+    $('#bulkTargetNameWrap').classList.toggle('hidden', s === 'singles');
+    $('#bulkTargetLabel').textContent = s === 'playlist' ? 'Playlist Title' : 'Default / Fallback Album Name';
+  });
+
+  // ---- Bulk Auto-Fill Metadata (Free iTunes + MusicBrainz) & CSV Import ----
+  $('#bulkAutoFillBtn').addEventListener('click', async () => {
+    if (!state.bulkQueue.length) return;
+    clearNotice($('#bulkNotice'));
+    const btn = $('#bulkAutoFillBtn');
+    const prog = $('#bulkProgress');
+    const fill = $('#bulkProgressFill');
+    const txt = $('#bulkProgressTxt');
+    btn.disabled = true;
+    prog.classList.add('on');
+
+    const artCache = new Map();
+    let enriched = 0;
+    try {
+      for (let i = 0; i < state.bulkQueue.length; i++) {
+        const t = state.bulkQueue[i];
+        fill.style.width = `${Math.round(((i + 1) / state.bulkQueue.length) * 100)}%`;
+        txt.textContent = `Looking up ${i + 1}/${state.bulkQueue.length}: ${t.title}`;
+
+        const qParts = [t.title];
+        if (t.artist && t.artist !== 'Unknown Artist') qParts.push(t.artist);
+        else if (t.albumTitle) qParts.push(t.albumTitle);
+        const match = await SidewallLookup.searchTrack(qParts.join(' '));
+        if (match) {
+          if (match.title) t.title = match.title;
+          if (match.artist) t.artist = match.artist;
+          if (match.albumTitle) t.albumTitle = match.albumTitle;
+          if (match.year) t.year = match.year;
+          if (match.genre) t.genre = match.genre;
+          if (match.trackNumber) t.trackNumber = match.trackNumber;
+          if (!t.coverBlob && match.artworkUrl) {
+            t.coverUrl = match.artworkUrl;
+            const cacheKey = `${t.artist}|${t.albumTitle}`.toLowerCase();
+            if (!artCache.has(cacheKey)) {
+              artCache.set(cacheKey, await SidewallLookup.fetchArtworkBlob(match.artworkUrl));
+            }
+            const blob = artCache.get(cacheKey);
+            if (blob) t.coverBlob = blob;
+          }
+          enriched++;
+        }
+        renderBulkQueue();
+        await new Promise(r => setTimeout(r, 220));
+      }
+      showNotice($('#bulkNotice'), `Auto-filled metadata for ${enriched} of ${state.bulkQueue.length} queued tracks.`, 'ok');
+    } catch (err) {
+      showNotice($('#bulkNotice'), err.message || 'Auto-fill interrupted.', 'err');
+    } finally {
+      btn.disabled = false;
+      setTimeout(() => prog.classList.remove('on'), 1200);
+    }
+  });
+
+  $('#bulkCsvTplBtn').addEventListener('click', () => {
+    const csv = 'filename,title,artist,album,year,genre,track\n01_track.mp3,Midnight City,M83,Hurry Up We\'re Dreaming,2011,Electronic,1\n';
+    const a = document.createElement('a');
+    a.href = trackUrl(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'sidewall-metadata-template.csv';
+    a.click();
+  });
+
+  $('#bulkCsvBtn').addEventListener('click', () => $('#bulkCsvInput').click());
+  $('#bulkCsvInput').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const rows = SidewallLookup.parseCSV(await f.text());
+      if (!rows.length) {
+        showNotice($('#bulkNotice'), 'CSV is empty or missing header row.', 'err');
+        return;
+      }
+      let matched = 0;
+      state.bulkQueue.forEach((t, idx) => {
+        const fname = (t.file && t.file.name || '').toLowerCase();
+        const row = rows.find(r => r.filename && fname === r.filename.toLowerCase()) || rows[idx];
+        if (!row) return;
+        if (row.title) t.title = row.title;
+        if (row.artist) t.artist = row.artist;
+        if (row.album || row.albumtitle) t.albumTitle = row.album || row.albumtitle;
+        if (row.year) t.year = parseInt(row.year, 10) || t.year;
+        if (row.genre) t.genre = row.genre;
+        if (row.track || row.tracknumber) t.trackNumber = parseInt(row.track || row.tracknumber, 10) || t.trackNumber;
+        matched++;
+      });
+      renderBulkQueue();
+      showNotice($('#bulkNotice'), `Applied CSV metadata to ${matched} queued tracks.`, 'ok');
+    } catch {
+      showNotice($('#bulkNotice'), 'Could not parse CSV file.', 'err');
+    }
+    e.target.value = '';
+  });
+
+  $('#bulkSaveBtn').addEventListener('click', async () => {
+    if (!state.bulkQueue.length) return;
+    clearNotice($('#bulkNotice'));
+    const btn = $('#bulkSaveBtn');
+    const prog = $('#bulkProgress');
+    const fill = $('#bulkProgressFill');
+    const txt = $('#bulkProgressTxt');
+    btn.disabled = true;
+    prog.classList.add('on');
+    fill.style.width = '4%';
+
+    try {
+      const strategy = $('#bulkStrategy').value;
+      const defaultTitle = $('#bulkTargetName').value.trim() || 'Bulk Crate';
+      const defaultColor = $('#bulkColor').value || '#ee4f4d';
+      const total = state.bulkQueue.length;
+      let done = 0;
+      let createdCols = 0;
+
+      const pickColor = (idx, coverBlob) => coverBlob
+        ? SidewallMedia.extractDominantColor(coverBlob)
+        : Promise.resolve(SWATCHES[idx % SWATCHES.length] || defaultColor);
+
+      if (strategy === 'by-album') {
+        const groups = new Map();
+        state.bulkQueue.forEach(t => {
+          const key = (t.albumTitle || defaultTitle).trim();
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(t);
+        });
+        let gIdx = 0;
+        for (const [albumTitle, items] of groups.entries()) {
+          items.sort((a, b) => (a.trackNumber || 999) - (b.trackNumber || 999));
+          const firstCover = items.find(x => x.coverBlob)?.coverBlob || null;
+          const firstCoverUrl = items.find(x => x.coverUrl)?.coverUrl || '';
+          const color = await pickColor(gIdx++, firstCover);
+          const artist = items[0].artist || 'Various Artists';
+          await SidewallDB.saveAlbumWithTracks({
+            ownerId: state.session.id,
+            ownerName: state.session.name,
+            title: albumTitle,
+            artist,
+            year: items[0].year || new Date().getFullYear(),
+            genre: items[0].genre || 'Bulk',
+            grade: items.length === 1 ? 'Single' : 'LP',
+            c: color,
+            coverBlob: firstCover,
+            coverUrl: firstCoverUrl,
+            publishedToWall: true
+          }, items.map((t, idx) => ({
+            ownerId: state.session.id,
+            title: t.title,
+            artist: t.artist,
+            trackNumber: t.trackNumber || (idx + 1),
+            duration: t.duration,
+            size: t.size,
+            mimeType: t.mimeType,
+            audioBlob: t.file
+          })), () => {
+            done++;
+            fill.style.width = `${Math.round((done / total) * 100)}%`;
+            txt.textContent = `Uploading ${done}/${total}...`;
+          });
+          createdCols++;
+        }
+      } else if (strategy === 'one-album') {
+        const items = [...state.bulkQueue].sort((a, b) => (a.trackNumber || 999) - (b.trackNumber || 999));
+        const firstCover = items.find(x => x.coverBlob)?.coverBlob || null;
+        const firstCoverUrl = items.find(x => x.coverUrl)?.coverUrl || '';
+        await SidewallDB.saveAlbumWithTracks({
+          ownerId: state.session.id,
+          ownerName: state.session.name,
+          title: defaultTitle,
+          artist: $('#bulkBatchArtist').value.trim() || items[0].artist || state.session.name,
+          year: items[0].year || new Date().getFullYear(),
+          genre: 'Compilation',
+          grade: 'LP',
+          c: defaultColor,
+          coverBlob: firstCover,
+          coverUrl: firstCoverUrl,
+          publishedToWall: true
+        }, items.map((t, idx) => ({
+          ownerId: state.session.id,
+          title: t.title,
+          artist: t.artist,
+          trackNumber: idx + 1,
+          duration: t.duration,
+          size: t.size,
+          mimeType: t.mimeType,
+          audioBlob: t.file
+        })), () => {
+          done++;
+          fill.style.width = `${Math.round((done / total) * 100)}%`;
+          txt.textContent = `Uploading ${done}/${total}...`;
+        });
+        createdCols = 1;
+      } else if (strategy === 'playlist') {
+        const trackIds = [];
+        let firstCover = null;
+        let firstCoverUrl = '';
+        for (let i = 0; i < state.bulkQueue.length; i++) {
+          const t = state.bulkQueue[i];
+          if (!firstCover && t.coverBlob) firstCover = t.coverBlob;
+          if (!firstCoverUrl && t.coverUrl) firstCoverUrl = t.coverUrl;
+          const saved = await SidewallDB.addTrack({
+            ownerId: state.session.id,
+            title: t.title,
+            artist: t.artist,
+            albumTitle: defaultTitle,
+            trackNumber: i + 1,
+            duration: t.duration,
+            size: t.size,
+            mimeType: t.mimeType,
+            audioBlob: t.file
+          });
+          trackIds.push(saved.id);
+          done++;
+          fill.style.width = `${Math.round((done / total) * 100)}%`;
+          txt.textContent = `Uploading ${done}/${total}...`;
+        }
+        await SidewallDB.saveCollection({
+          ownerId: state.session.id,
+          ownerName: state.session.name,
+          kind: 'playlist',
+          title: defaultTitle,
+          artist: `Curated by ${state.session.name}`,
+          year: new Date().getFullYear(),
+          genre: 'Playlist',
+          grade: 'MIX',
+          c: defaultColor,
+          coverBlob: firstCover,
+          coverUrl: firstCoverUrl,
+          trackIds,
+          publishedToWall: true
+        });
+        createdCols = 1;
+      } else if (strategy === 'singles') {
+        for (let i = 0; i < state.bulkQueue.length; i++) {
+          const t = state.bulkQueue[i];
+          const color = await pickColor(i, t.coverBlob);
+          await SidewallDB.saveAlbumWithTracks({
+            ownerId: state.session.id,
+            ownerName: state.session.name,
+            title: t.title,
+            artist: t.artist,
+            year: t.year || new Date().getFullYear(),
+            genre: t.genre || 'Single',
+            grade: '7"',
+            c: color,
+            coverBlob: t.coverBlob || null,
+            coverUrl: t.coverUrl || '',
+            publishedToWall: true
+          }, [{
+            ownerId: state.session.id,
+            title: t.title,
+            artist: t.artist,
+            trackNumber: 1,
+            duration: t.duration,
+            size: t.size,
+            mimeType: t.mimeType,
+            audioBlob: t.file
+          }]);
+          done++;
+          createdCols++;
+          fill.style.width = `${Math.round((done / total) * 100)}%`;
+          txt.textContent = `Uploading ${done}/${total}...`;
+        }
+      }
+
+      state.bulkQueue = [];
+      renderBulkQueue();
+      await refreshLibraryData();
+      showNotice($('#bulkNotice'), `Bulk upload complete! Saved ${total} tracks across ${createdCols} record${createdCols === 1 ? '' : 's'} on your Wall.`, 'ok');
+    } catch (err) {
+      showNotice($('#bulkNotice'), err.message || 'Bulk upload failed.', 'err');
+    } finally {
+      btn.disabled = false;
+      setTimeout(() => prog.classList.remove('on'), 1200);
+    }
+  });
+
+  // ---- PLAYLIST BUILDER ----
+  function renderPlaylistBuilder() {
+    if (!$('#plArtist').value.trim() && state.session) {
+      $('#plArtist').value = `Curated by ${state.session.name}`;
+    }
+    const q = ($('#plSearch').value || '').trim().toLowerCase();
+    const pool = state.tracks.filter(t =>
+      !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || (t.albumTitle || '').toLowerCase().includes(q)
+    );
+    $('#plPoolCount').textContent = `${pool.length} track${pool.length === 1 ? '' : 's'}`;
+
+    const poolWrap = $('#plPoolList');
+    poolWrap.innerHTML = '';
+    if (!pool.length) {
+      poolWrap.innerHTML = `<div class="empty">No uploaded tracks yet. Upload an album or bulk songs first!</div>`;
+    } else {
+      pool.forEach(t => {
+        const item = document.createElement('div');
+        item.className = 'pick-item';
+        item.innerHTML = `
+          <div style="min-width:0;flex:1">
+            <b>${t.title}</b>
+            <span>${t.artist}${t.albumTitle ? ' · ' + t.albumTitle : ''} · ${SidewallMedia.formatDuration(t.duration)}</span>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm">+ Add</button>
+        `;
+        item.querySelector('button').addEventListener('click', () => {
+          state.plSelectedIds.push(t.id);
+          renderPlaylistSelected();
+        });
+        poolWrap.appendChild(item);
+      });
+    }
+
+    renderPlaylistSelected();
+    renderSavedPlaylists();
+  }
+
+  function renderPlaylistSelected() {
+    const byId = new Map(state.tracks.map(t => [t.id, t]));
+    const wrap = $('#plSelectedList');
+    wrap.innerHTML = '';
+    const valid = state.plSelectedIds.filter(id => byId.has(id));
+    state.plSelectedIds = valid;
+    $('#plCountTag').textContent = `${valid.length} track${valid.length === 1 ? '' : 's'} selected`;
+    if (!valid.length) {
+      wrap.innerHTML = `<div class="empty" style="padding:18px">Click "+ Add" on tracks from the right panel.</div>`;
+      return;
+    }
+    valid.forEach((id, idx) => {
+      const t = byId.get(id);
+      const row = document.createElement('div');
+      row.className = 'pick-item';
+      row.innerHTML = `
+        <div style="min-width:0;flex:1">
+          <b>${idx + 1}. ${t.title}</b>
+          <span>${t.artist} · ${SidewallMedia.formatDuration(t.duration)}</span>
+        </div>
+        <div class="row-btns">
+          <button type="button" class="icon-btn">↑</button>
+          <button type="button" class="icon-btn">↓</button>
+          <button type="button" class="icon-btn">✕</button>
+        </div>
+      `;
+      const btns = row.querySelectorAll('button');
+      btns[0].addEventListener('click', () => {
+        if (idx === 0) return;
+        [state.plSelectedIds[idx - 1], state.plSelectedIds[idx]] = [state.plSelectedIds[idx], state.plSelectedIds[idx - 1]];
+        renderPlaylistSelected();
+      });
+      btns[1].addEventListener('click', () => {
+        if (idx >= state.plSelectedIds.length - 1) return;
+        [state.plSelectedIds[idx + 1], state.plSelectedIds[idx]] = [state.plSelectedIds[idx], state.plSelectedIds[idx + 1]];
+        renderPlaylistSelected();
+      });
+      btns[2].addEventListener('click', () => {
+        state.plSelectedIds.splice(idx, 1);
+        renderPlaylistSelected();
+      });
+      wrap.appendChild(row);
+    });
+  }
+
+  function resetPlaylistForm() {
+    $('#playlistForm').reset();
+    $('#plEditId').value = '';
+    $('#plFormHeading').textContent = 'Create Playlist';
+    $('#plColor').value = '#222a6c';
+    state.plSelectedIds = [];
+    state.plCoverBlob = null;
+    if (state.session) $('#plArtist').value = `Curated by ${state.session.name}`;
+    renderPlaylistSelected();
+  }
+
+  $('#plNewBtn').addEventListener('click', resetPlaylistForm);
+  $('#plCancelEditBtn').addEventListener('click', resetPlaylistForm);
+  $('#plSearch').addEventListener('input', renderPlaylistBuilder);
+  $('#plCover').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    state.plCoverBlob = f;
+    $('#plColor').value = await SidewallMedia.extractDominantColor(f);
+  });
+
+  $('#playlistForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    clearNotice($('#plNotice'));
+    if (!state.plSelectedIds.length) {
+      showNotice($('#plNotice'), 'Add at least one track to save a playlist.', 'err');
+      return;
+    }
+    const editId = $('#plEditId').value || undefined;
+    const existing = editId ? state.collections.find(c => c.id === editId) : null;
+    const title = $('#plTitle').value.trim();
+    const saved = await SidewallDB.saveCollection({
+      id: editId,
+      ownerId: state.session.id,
+      ownerName: state.session.name,
+      kind: 'playlist',
+      slug: existing ? existing.slug : undefined,
+      title,
+      artist: $('#plArtist').value.trim() || `Curated by ${state.session.name}`,
+      year: new Date().getFullYear(),
+      genre: 'Playlist',
+      grade: 'MIX',
+      description: $('#plDesc').value.trim(),
+      c: $('#plColor').value || '#222a6c',
+      coverBlob: state.plCoverBlob || (existing ? existing.coverBlob : null),
+      trackIds: [...state.plSelectedIds],
+      publishedToWall: true
+    });
+    await refreshLibraryData();
+    resetPlaylistForm();
+    showNotice($('#plNotice'), `Playlist "${saved.title}" saved and added to your Record Wall!`, 'ok');
+  });
+
+  function renderSavedPlaylists() {
+    const pls = state.collections.filter(c => c.kind === 'playlist');
+    const grid = $('#plSavedGrid');
+    grid.innerHTML = '';
+    if (!pls.length) {
+      grid.innerHTML = `<div class="empty" style="grid-column:1/-1">No playlists created yet.</div>`;
+      return;
+    }
+    pls.forEach(c => grid.appendChild(buildCollectionCard(c, true)));
+  }
+
+  // ---- LIBRARY & COLLECTION CARDS ----
+  function getCollectionArt(col) {
+    if (col.coverBlob) return trackUrl(col.coverBlob);
+    if (col.coverUrl) return col.coverUrl;
+    return SidewallMedia.generateSleeveSVG(col);
+  }
+
+  function buildCollectionCard(col, allowEditPlaylist = false) {
+    const byId = new Map(state.tracks.map(t => [t.id, t]));
+    const tracks = (col.trackIds || []).map(id => byId.get(id)).filter(Boolean);
+    const totalDur = tracks.reduce((s, t) => s + (t.duration || 0), 0);
+    const card = document.createElement('div');
+    card.className = 'col-card';
+    card.innerHTML = `
+      <div class="col-top">
+        <div class="col-spine-bar" style="background:${col.c}"></div>
+        <div class="col-art"><img alt="${col.title}" src="${getCollectionArt(col)}"></div>
+        <div class="col-info">
+          <small>${col.kind.toUpperCase()} · ${col.grade} · ${col.year}</small>
+          <h3>${col.title}</h3>
+          <p>${col.artist}</p>
+        </div>
+      </div>
+      <div class="col-tracks">${tracks.length} track${tracks.length === 1 ? '' : 's'} · ${SidewallMedia.formatDuration(totalDur)}${col.genre ? ' · ' + col.genre : ''}</div>
+      <div class="col-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-act="play">▶ Play</button>
+        <a class="btn btn-outline btn-sm" href="index.html?open=${encodeURIComponent(col.slug)}">Wall ↗</a>
+        ${allowEditPlaylist && col.kind === 'playlist' ? '<button type="button" class="btn btn-outline btn-sm" data-act="edit">Edit</button>' : ''}
+        <button type="button" class="btn btn-danger btn-sm" data-act="del">Delete</button>
+      </div>
+    `;
+
+    card.querySelector('[data-act="play"]').addEventListener('click', () => playCollection(col));
+    const editBtn = card.querySelector('[data-act="edit"]');
+    if (editBtn) {
+      editBtn.addEventListener('click', () => {
+        $('#plEditId').value = col.id;
+        $('#plFormHeading').textContent = 'Edit Playlist';
+        $('#plTitle').value = col.title;
+        $('#plArtist').value = col.artist;
+        $('#plColor').value = col.c;
+        $('#plDesc').value = col.description || '';
+        state.plSelectedIds = [...(col.trackIds || [])];
+        state.plCoverBlob = col.coverBlob || null;
+        renderPlaylistSelected();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+    card.querySelector('[data-act="del"]').addEventListener('click', async () => {
+      if (!confirm(`Delete "${col.title}"?`)) return;
+      await SidewallDB.deleteCollection(col.id, col.kind === 'album');
+      await refreshLibraryData();
+    });
+    return card;
+  }
+
+  function renderLibrary() {
+    const q = ($('#libSearch').value || '').trim().toLowerCase();
+    const list = state.collections.filter(c => {
+      if (state.libFilter !== 'all' && c.kind !== state.libFilter) return false;
+      if (!q) return true;
+      return c.title.toLowerCase().includes(q) || c.artist.toLowerCase().includes(q) || (c.genre || '').toLowerCase().includes(q);
+    });
+    const grid = $('#libGrid');
+    grid.innerHTML = '';
+    if (!list.length) {
+      grid.innerHTML = `<div class="empty" style="grid-column:1/-1">No matching records yet. Upload an album or create a playlist!</div>`;
+      return;
+    }
+    list.forEach(c => grid.appendChild(buildCollectionCard(c, true)));
+  }
+
+  $$('#libFilters button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.libFilter = btn.dataset.filter;
+      $$('#libFilters button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      renderLibrary();
+    });
+  });
+  $('#libSearch').addEventListener('input', renderLibrary);
+
+  // ---- MINI AUDIO PREVIEW PLAYER ----
+  function playCollection(col, idx = 0) {
+    const byId = new Map(state.tracks.map(t => [t.id, t]));
+    const queue = (col.trackIds || []).map(id => byId.get(id)).filter(t => t && (t.audioBlob || t.audioUrl));
+    if (!queue.length) {
+      alert('No playable audio files found in this record.');
+      return;
+    }
+    state.playerCol = col;
+    state.playerQueue = queue;
+    loadPlayerTrack(idx);
+  }
+
+  function loadPlayerTrack(idx) {
+    const t = state.playerQueue[idx];
+    if (!t) return;
+    state.playerIndex = idx;
+    $('#miniPlayer').classList.add('on');
+    $('#mpImg').src = getCollectionArt(state.playerCol);
+    $('#mpTitle').textContent = `${t.title} (${idx + 1}/${state.playerQueue.length})`;
+    $('#mpSub').textContent = `${t.artist} · 0:00 / ${SidewallMedia.formatDuration(t.duration)}`;
+    audio.src = trackUrl(t.audioBlob || t.audioUrl);
+    audio.play().catch(() => {});
+    $('#mpPlay').textContent = '❚❚';
+  }
+
+  audio.addEventListener('timeupdate', () => {
+    if (!state.playerQueue.length) return;
+    const t = state.playerQueue[state.playerIndex];
+    const dur = audio.duration || t.duration || 0;
+    $('#mpScrub').value = dur ? Math.round((audio.currentTime / dur) * 100) : 0;
+    $('#mpSub').textContent = `${t.artist} · ${SidewallMedia.formatDuration(audio.currentTime)} / ${SidewallMedia.formatDuration(dur)}`;
+  });
+  audio.addEventListener('ended', () => {
+    if (state.playerIndex + 1 < state.playerQueue.length) loadPlayerTrack(state.playerIndex + 1);
+    else $('#mpPlay').textContent = '▶';
+  });
+  $('#mpScrub').addEventListener('input', () => {
+    if (audio.duration) audio.currentTime = (Number($('#mpScrub').value) / 100) * audio.duration;
+  });
+  $('#mpPlay').addEventListener('click', () => {
+    if (audio.paused) { audio.play().catch(() => {}); $('#mpPlay').textContent = '❚❚'; }
+    else { audio.pause(); $('#mpPlay').textContent = '▶'; }
+  });
+  $('#mpPrev').addEventListener('click', () => {
+    if (!state.playerQueue.length) return;
+    loadPlayerTrack((state.playerIndex - 1 + state.playerQueue.length) % state.playerQueue.length);
+  });
+  $('#mpNext').addEventListener('click', () => {
+    if (!state.playerQueue.length) return;
+    loadPlayerTrack((state.playerIndex + 1) % state.playerQueue.length);
+  });
+  $('#mpClose').addEventListener('click', () => {
+    audio.pause();
+    $('#miniPlayer').classList.remove('on');
+  });
+
+  // ---- Export / Import & Hosting Guide ----
+  $('#exportJsonBtn').addEventListener('click', async () => {
+    const manifest = await SidewallDB.exportManifest();
+    const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = trackUrl(blob);
+    a.download = `sidewall-manifest-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  });
+
+  $('#importJsonBtn').addEventListener('click', () => $('#importJsonInput').click());
+  $('#importJsonInput').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (Array.isArray(data.collections)) {
+        for (const c of data.collections) await SidewallDB.saveCollection(c);
+      }
+      await refreshLibraryData();
+      showNotice($('#profNotice'), 'Metadata imported successfully.', 'ok');
+    } catch {
+      showNotice($('#profNotice'), 'Invalid JSON backup file.', 'err');
+    }
+    e.target.value = '';
+  });
+
+  $('#clearDbBtn').addEventListener('click', async () => {
+    if (!confirm('Delete all custom uploaded albums, tracks, and playlists from this browser?')) return;
+    for (const c of state.collections) await SidewallDB.deleteCollection(c.id, false);
+    for (const t of state.tracks) await SidewallDB.deleteTrack(t.id);
+    await refreshLibraryData();
+    showNotice($('#profNotice'), 'Custom uploads cleared.', 'ok');
+  });
+
+  $('#openGuideBtn').addEventListener('click', () => $('#guideModal').classList.add('on'));
+  $('#closeGuideBtn').addEventListener('click', () => $('#guideModal').classList.remove('on'));
+  $('#guideModal').addEventListener('click', e => { if (e.target === $('#guideModal')) $('#guideModal').classList.remove('on'); });
+
+  // ---- Boot ----
+  (async () => {
+    renderHeader();
+    updateLivePreview();
+    await refreshLibraryData();
+    const hash = location.hash.replace('#', '');
+    if (hash === 'signup') {
+      setAuthMode('up');
+      switchTab('account');
+    } else if (['upload', 'playlists', 'library', 'account'].includes(hash)) {
+      switchTab(hash);
+    } else {
+      switchTab('upload');
+    }
+  })();
+})();
+</script>
+</body>
+</html>
